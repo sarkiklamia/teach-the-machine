@@ -14,3 +14,6 @@ __pycache__/
 extra.txt
 *.pem
 *.key
+*.bin
+
+artwork/

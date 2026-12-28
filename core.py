@@ -18,7 +18,7 @@ np.testing.assert_allclose(
     rtol=1e-5,
 )
 names = "airplane automobile bird cat deer dog frog horse ship truck".split()
-default = dict(budget=3, epochs=1, cycles=7, seed=42, cnn_min=0.95, b1_min=0.90)
+default = dict(budget=10, epochs=1, cycles=5, seed=42, cnn_min=0.95, b1_min=0.90)
 
 
 def weights(net):

@@ -239,9 +239,9 @@ def run(root, op, s, progress):
 
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    budget: int = Field(3, ge=1, le=100)
+    budget: int = Field(default["budget"], ge=1, le=100)
     epochs: int = Field(1, ge=1, le=5)
-    cycles: int = Field(7, ge=1, le=20)
+    cycles: int = Field(default["cycles"], ge=1, le=20)
     seed: int = Field(42, ge=0, le=999999)
     cnn_min: float = Field(0.95, ge=0.5, le=1)
     b1_min: float = Field(0.90, ge=0.5, le=1)
@@ -526,6 +526,61 @@ def tile(index: int):
         base64.b64decode(ds.thumb(X[U[index + 1000]]).split(",")[1]),
         media_type="image/png",
         headers={"Cache-Control": "public,max-age=86400"},
+    )
+
+
+# The quiz uses selector development examples, isolated from all live pools.
+quiz_pool = np.load(D / "partitions.npz")["meta_valid"]
+assert not np.intersect1d(quiz_pool, np.r_[U, V, S]).size
+games = {}
+game_lock = threading.Lock()
+
+
+@app.post("/quiz")
+def quiz(game: str = Form(""), answer: int = Form(-1), model: int = Form(20)):
+    with game_lock:
+        now = time.monotonic()
+        for k in list(games):
+            if now - games[k][0] > 1800:
+                del games[k]
+        if not game:
+            if model not in (0, 20) or answer != -1:
+                raise HTTPException(400, "Choose M0 or M20")
+            ids = secrets.SystemRandom().sample(quiz_pool.tolist(), 5)
+            human = machine = 0
+            result = {}
+        else:
+            if answer not in range(10):
+                raise HTTPException(400, "Choose a class")
+            if game not in games:
+                raise HTTPException(409, "Round expired. Start a new game.")
+            _, ids, human, machine, model = games.pop(game)
+            i = ids.pop(0)
+            net = historical(20)[0] if model else e.al_network()
+            with torch.inference_mode():
+                probs = net(pixels(X[[i]])).softmax(1)[0]
+            pred = int(probs.argmax())
+            true = int(Y[i])
+            human += int(answer == true)
+            machine += int(pred == true)
+            result = dict(true=true, guess=pred, confidence=float(probs[pred]))
+        if ids:
+            if len(games) >= 256:
+                del games[next(iter(games))]
+            ticket = secrets.token_hex(20)
+            games[ticket] = (now, ids, human, machine, model)
+            result.update(game=ticket, image=ds.thumb(X[ids[0]]))
+        return dict(
+            **result, human=human, machine=machine, model=model, done=5 - len(ids)
+        )
+
+
+@app.get("/example/{index}")
+def example(index: int):
+    if not 0 <= index < 100:
+        raise HTTPException(404)
+    return Response(
+        base64.b64decode(ds.thumb(X[U[index]]).split(",")[1]), media_type="image/png"
     )
 
 

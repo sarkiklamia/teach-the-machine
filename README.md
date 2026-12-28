@@ -2,9 +2,11 @@
 
 A CIFAR-10 active learning laboratory. Annotate a VQNN query batch, inspect B1 reliability and temporal votes, fine-tune a real CNN, and compare the updated model against a fixed evaluation panel.
 
-**[Public research replay](https://sarkiklamia.github.io/teach-the-machine/)** · [User guide](docs/user_guide.md) · [Validation](TEST_REPORT.md)
+**[Open the interactive lab](https://sarkiklamia.github.io/teach-the-machine/?v=31#lab)** · [User guide](docs/user_guide.md) · [Validation](TEST_REPORT.md)
 
-The browser replay uses recorded results. A live session needs the Python service and authorized project artifacts. No public training endpoint is configured.
+The public link works without an account. **Quick Start** runs one final-layer SGD update in the browser with ten human labels and cached responses from the CNN on original drawings. **Resume Research** replays the cycle-five decision using grouped counts computed from the recorded E6 scores. The controls hold the first four cycles fixed. The research curves and official result are recorded separately.
+
+The full multi-cycle CIFAR-10 lab needs the Python service and authorized project artifacts. Model weights and individual research images stay private. To rebuild the classroom assets locally, run `node make_illustrations.cjs`, `python build_lesson.py`, `python check_lesson.py` and `python publish_replay.py` with the matching research assets. The check compares the browser calculation with a PyTorch gradient step and checks every threshold pair.
 
 ## Start locally
 

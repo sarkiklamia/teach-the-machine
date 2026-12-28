@@ -64,12 +64,17 @@ def test_flow(tmp_path, monkeypatch):
     assert post("rank").is_success
     assert post("rank").status_code == 409
     s = wait("annotate")
+    assert s["config"]["budget"] == 10 and s["config"]["cycles"] == 5
+    assert len(s["cards"]) == len({card["id"] for card in s["cards"]}) == 10
+    assert post("review", [0] * 3).status_code == 400
     assert "pred" not in s["cards"][0]
     assert post("review", []).status_code == 400
     assert post("review", [int(Y[x["id"]]) for x in s["cards"]]).is_success
     wait("review")
     assert post("train").is_success
     s = wait("ready")
+    assert s["history"][1]["verified"] == 1010
+    assert s["history"][1]["remaining"] == 90
     assert s["cycle"] == 1 and s["history"][1]["model"] != s["history"][0]["model"]
     assert c.get("/state", headers=B).json()["cycle"] == 0
     assert len(c.post("/predict", headers=A).json()["predictions"]) == 3
@@ -134,3 +139,21 @@ def test_zip_and_external(tmp_path):
         raw_reader(tmp_path)(np.array([50002, S[0]])), X[[U[2], S[0]]]
     )
     assert a.audit(start(U[:100]), True)["correct"] is None
+
+
+def test_quiz():
+    c = TestClient(a.app)
+    for m in (0, 20):
+        current = c.post("/quiz", data={"model": m}).json()
+        assert current["done"] == 0 and "true" not in current and "guess" not in current
+        for t in range(5):
+            data = {"game": current["game"], "answer": 4}
+            current = c.post("/quiz", data=data).json()
+            assert current["done"] == t + 1 and current["model"] == m
+            assert current["guess"] in range(10) and current["true"] in range(10)
+            assert 0 <= current["confidence"] <= 1
+            assert c.post("/quiz", data=data).status_code == 409
+        assert "game" not in current and "image" not in current
+    image = c.get("/example/0").content
+    assert np.array_equal(d.image(image), X[U[0]])
+    assert c.get("/example/100").status_code == 404
