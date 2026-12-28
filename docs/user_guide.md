@@ -1,6 +1,8 @@
 # Teach the Machine | User guide
 
-## [Public Live lab](https://sarkiklamia.github.io/teach-the-machine/?v=33#lab)
+## [Open the hosted website](https://sarkiklamia.github.io/teach-the-machine/#workflow)
+
+Start with **Workflow** to explore the three networks, then open [Live Lab](https://sarkiklamia.github.io/teach-the-machine/#lab) to try the two activities. No installation or sign-in is required.
 
 1. **Quick Start** highlights the ten photos selected by the trained VQNN. Label each one, review the class mix, then train the CNN’s final layer. Compare the same 100 separate photos before and after your update. Select a thumbnail to see the change in probability. Try correcting a label and training again from the original model. This exercise uses cached model responses on real CIFAR-10 photos. It measures a small teaching update, separate from the CIFAR-10 result.
 2. **Resume Research** opens a replay of the fifth cycle. At the original cutoffs, 1,072 images passed both filters and 512 had the required votes. Raise the VPLNN cutoff and watch the number confirmed. The first four cycles stay fixed. Changing a slider leaves the recorded accuracy unchanged.
