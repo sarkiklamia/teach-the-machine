@@ -82,7 +82,7 @@ function inspect(i,manual=false){
  <h4>${[1,2,5].includes(i)?'Model parameters':'At a glance'}</h4>
  <dl>${Object.entries(params).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
  <div class=hint>${note}</div>
- <a class="learn" href="#${[1,8].includes(i)?'play':i===9?'research':[6,7].includes(i)?'challenge':'lab'}">${[1,8].includes(i)?'Compare CNN predictions':i===9?'See the research':[6,7].includes(i)?'Try the challenge':'Explore the lab'} ${icon('arrow',17)}</a>`
+ <a class="learn" href="#${[1,8].includes(i)?'play':i===9?'research':[6,7].includes(i)?'votes':'lab'}">${[1,8].includes(i)?'Compare CNN predictions':i===9?'See the research':[6,7].includes(i)?'Explore cycle 5 votes':'Explore the lab'} ${icon('arrow',17)}</a>`
  if(manual&&matchMedia('(max-width:850px)').matches){document.body.classList.add('detail');el.querySelector('.close').focus({preventScroll:true})}
  el.scrollTop=0
 }

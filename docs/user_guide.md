@@ -4,7 +4,7 @@
 
 1. **Quick Start** highlights the ten drawings selected by the trained VQNN. Label each one, review the class mix, then train the CNN’s final layer. Compare the same 50 separate drawings before and after your update. Select a thumbnail to see the change in probability. Try correcting a label and training again from the original model. This exercise uses cached model responses on illustrations. It measures a small teaching update, separate from the CIFAR-10 result.
 2. **Resume Research** opens a replay of the fifth cycle. At the original cutoffs, 1,072 images passed both filters and 512 had the required votes. Raise the VPLNN cutoff and watch the number confirmed. The first four cycles stay fixed. Changing a slider leaves the recorded accuracy unchanged.
-3. **Research** lets you move through all 20 cycles, compare strategies, choose a seed and inspect the official evaluation. The **Workflow** diagram explains each model. Use **Challenge** for a quiz or **Playground** to compare the CNN’s recorded answers to the same illustration at different stages.
+3. **Research** lets you move through all 20 cycles, compare strategies, choose a seed and inspect the official evaluation. The **Workflow** diagram explains each model. **Human vs CNN** draws five of the 50 Quick Start evaluation illustrations and reveals the chosen CNN’s recorded prediction after each answer. Use **Playground** to compare the CNN’s recorded answers to the same illustration at different stages.
 
 ## Full local experiment with the private Python service
 
@@ -14,6 +14,8 @@
 4. Inspect the proposed training counts and votes. Each image must keep the same predicted class for its votes to accumulate. The newest vote is on the right. Zero can be a miss or an unused slot. Edit the annotations if necessary.
 5. Click Fine-tune. Wait for the measured result. Retrying retains saved epochs. A new CNN can perform worse. Select another cycle or finish. Use the image journey to inspect the raw features and predictions for an ID from the completed rounds.
 6. Download the ZIP for metrics, annotations and scores. Keep it private. Use Playground to compare your current model, M0 and M20. Higher confidence alone does not imply correctness.
+
+In the local **Human vs CNN** game, the server samples five photos from the 2,000 CIFAR-10 selector validation images and computes predictions as you play. Neither game uses the official test set.
 
 The original 20,000 candidates come from the CIFAR-10 training set. We hide their original labels when selecting images and teaching the CNN.
 

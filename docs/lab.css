@@ -113,3 +113,10 @@
 @media(max-width:660px){.voteArt{width:min(281px,96%)}.voteArt .votes i{width:18px}}
 .crumb a:hover,.bottomLinks a:hover,.teacher a:hover,.decision a:hover{text-decoration:underline}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.quizIntro{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(20px,3vw,40px);align-items:center}
+.quizIntro h2{margin-top:0}
+.quizVisual{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;background:radial-gradient(ellipse at top,#183948,#0b1523);border-radius:14px;color:var(--accent);align-self:stretch;padding:20px}
+.quizVisual .artrow{width:100%;max-width:320px}
+.quizIntro .hint{margin:22px 0 0}
+@media(max-width:720px){.quizIntro{grid-template-columns:1fr}.quizVisual{flex-direction:row;gap:18px;padding:14px}.quizVisual .artrow{width:70%}}

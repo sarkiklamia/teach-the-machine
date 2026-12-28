@@ -42,6 +42,10 @@ for(let i=0;i<4;i++){
  assert.equal(get('prediction').innerHTML.match(/class=prob>/g).length,30)
 }
 go('challenge')
+assert.match(content(),/50 original pixel illustrations/)
+assert.doesNotMatch(content(),/Keep or confirm|voteGame/)
+assert.match(content(),/Play M0/)
+assert.match(content(),/Play M20/)
 for(const model of [0,20]){
  let q=ctx.pictureQuiz(model)
  for(let i=0;i<5;i++){

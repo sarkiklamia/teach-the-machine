@@ -24,9 +24,16 @@ function pictureQuiz(model,prev,choice){
 }
 function mystery(d){return hosted?tile(d.item).replace('class="pixel"','class="pic pixel"'):`<img class=pic alt="Mystery image" src="${d.image}">`}
 function challenge(){
- page.innerHTML=heading('Challenge · 5 rounds','Can you beat the machine?',hosted?'Play against the CNN’s recorded guesses on original drawings or try the temporal voting rule.':'Play against a real CNN or practice the voting rule. Neither game changes your training session.')+`<div id=arena class="grid">
- <article class="panel game"><div class="symbol cyan">${icon('challenge',48)}</div><h2>Human vs CNN</h2><p>Identify five 32 × 32 images. Lock in your answer before the CNN reveals its guess.</p><p>Play M0, the starting CNN, or M20, the model after 20 cycles. ${hosted?'This is an illustration game, separate from CIFAR-10 evaluation.':'Images come from the development set.'}</p><div class=row><button class=primary onclick="quiz(20)">Play M20 →</button><button onclick="quiz(0)">Play M0</button></div></article>
- <article class="panel game purple"><div class=symbol>${votes([1,1,0,1,0,1,1])}</div><h2>Keep or confirm?</h2><p>Take the role of the pseudo-label filter. The same class needs five votes in seven rounds. A class change clears the history.</p><p>Practice with illustrated cases. A vote needs CNN ≥ 95% and VPLNN ≥ 90%.</p><button class=primary onclick="voteGame()">Play the vote challenge →</button></article></div>`
+ const source=hosted
+  ? 'Each game draws five images from 50 original pixel illustrations made for this website. They also appear in the Quick Start evaluation. The CNN’s guesses were recorded on these drawings.'
+  : 'Each game draws five real photos from the 2,000 CIFAR-10 images reserved for selector validation. The CNN runs on each photo when you answer.'
+ page.innerHTML=heading('Challenge · 5 rounds','Human vs CNN','Choose a class for each 32 × 32 image. After you answer, see the correct label and the CNN’s guess.')+`
+ <section id="arena" class="panel arena quizIntro">
+ <div class="quizVisual cyan" aria-hidden="true">${icon('challenge',54)}${hosted?artRow():''}</div>
+ <div><h2>Choose your opponent</h2>
+ <p><b>M0</b> is the starting classifier. <b>M20</b> has completed 20 active learning cycles.</p>
+ <div class="row"><button class="primary" onclick="quiz(20)">Play M20 →</button><button onclick="quiz(0)">Play M0</button></div>
+ <div class="hint"><b>Where do the images come from?</b><br>${source} The game is separate from the official CIFAR-10 test.</div></div></section>`
 }
 let matchId=0
 async function quiz(model,prev,choice){
@@ -46,18 +53,4 @@ async function quiz(model,prev,choice){
  const done=d.done===5
  a.innerHTML=score(d.done)+`<div class=grid><div class=center>${mystery(prev)}</div><div><h2>${choice===d.true?'You got it!':'It was '+classes[d.true]+'.'}</h2><p>Correct label · <b>${classes[d.true]}</b></p><p>Your answer · ${classes[choice]}</p><p>M${model} guessed ${classes[d.guess]} with ${pct(100*d.confidence)} confidence.</p>${done?`<h3>${d.human===d.machine?'A tie!':d.human>d.machine?'You win!':'The CNN wins this time.'}</h3>`:''}<button id=next class=primary>${done?'Play again':'Next image →'}</button></div></div>`
  $('next').onclick=done?challenge:ask
-}
-function voteGame(){
- const cases=[['jet',.99,.96,'111010',false],['auto',.94,.93,'111100',false],['cat',.97,.89,'011110',true],['boat',.95,.90,'011110',false],['jet',.99,.99,'010110',false]].sort(()=>Math.random()-.5)
- let i=0,score=0
- const draw=()=>{
- const [name,c,b,history,change]=cases[i],v=Array.from(history,Number),eligible=c>=.95&&b>=.90,total=(change?0:v.reduce((a,b)=>a+b,0))+Number(eligible)
- const a=$('arena');a.className='panel arena'
- a.innerHTML=`<div class=between><small>Practice · ${i+1} of 5</small><b>Score ${score} / 5</b></div><div class=grid><div class="picture purple">${art(name)}</div><div><h2>Keep waiting or confirm?</h2><p>Previous six votes · ${change?'class changed today':'same predicted class'}</p>${votes(v)}<p>Today’s scores · CNN ${Math.round(c*100)}% · VPLNN ${Math.round(b*100)}%</p><p>Both need to pass (95% and 90%). Five votes confirm. A class change resets the count.</p><div id=answer class=row><button>Keep waiting</button><button class=primary>Confirm</button></div></div></div>`
- a.querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>{let ok=!!j===(total>=5);score+=Number(ok)
- $('answer').innerHTML=`<strong>${ok?'Correct!':'Almost!'} ${total>=5?'Confirm':'Keep waiting'}.</strong><p>${change?'Previous votes cleared. ':''}${eligible?'Both scores passed.':'One score fell short.'} ${total} of 5 votes earned.</p><b>Score ${score}/5</b> <button id=next class=primary>${i===4?'Play again':'Next case →'}</button>`
- $('next').onclick=()=>{if(++i===5)challenge();else draw()}
- })
- }
- draw()
 }
