@@ -1,0 +1,7 @@
+# Runtime
+
+A same-origin browser application uses FastAPI and a bounded serial CPU queue. Vanilla JS and CSS avoid a separate frontend install. The model port follows cells 177, 179, 180, 201, 203 and 204. Both selector scores use the pre-query state. The worker calculates both before displaying queries, withholding predictions until confirmation. Editing labels cannot change those scores.
+
+A private directory per random 192-bit key stores immutable configuration, application IDs, optional upload, per-cycle scores, decisions and checkpoints. Atomic file replacement commits the state pointer after evaluation and reload verification. Failures preserve the last pointer. A completed epoch stores both model and optimizer. Retry reloads these, including after evaluation failure. Epoch seeds reproduce shuffle and augmentation. Cancellation is cooperative. Restart a single worker on persistent storage and reopen the same browser profile for recovery. Concurrent application processes are unsupported.
+
+Dataset and validation hashes, selector weight hashes, training config and per-cycle CNN hashes are exported. scores.npz indexes raw features, probabilities, utility and reliability by ids. A B1 value of -1 means ineligible. extra holds two additional features only for eligible rows. The first resumed rank can reuse the identical M4 snapshot. A new state recalculates all model-dependent features.

@@ -1,0 +1,16 @@
+assets/
+sessions/
+*.log
+*.pt
+*.npz
+*.npy
+*.zip
+*.partial
+.env*
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+extra.txt
+*.pem
+*.key
