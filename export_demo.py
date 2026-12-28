@@ -1,8 +1,7 @@
-"""Prepare a private browser inference file and public predictions for original art."""
+"""Prepare a private browser inference file."""
 
-from core import D, e, np, torch, pixels, json, Path
+from core import D, e, np, torch
 from resume import historical
-from datasets import image
 import hashlib
 
 
@@ -28,20 +27,7 @@ def export():
         parts.extend([net[-1].weight, net[-1].bias])
     data = b"".join(t.cpu().numpy().astype("<f4").tobytes() for t in parts)
     (D / "teaching-models.bin").write_bytes(data)
-    art = {}
-    for name in ["jet", "boat", "auto", "cat"]:
-        x = image(Path(f"static/{name}.png").read_bytes())
-        art[name] = {
-            k: m(pixels(x[None])).softmax(1)[0].tolist() for k, m in models.items()
-        }
-        print(name, [round(max(p), 3) for p in art[name].values()])
-    Path("static/art.js").write_text(
-        "const demoDigest="
-        + json.dumps(hashlib.sha256(data).hexdigest())
-        + ",examples="
-        + json.dumps(art)
-        + ";\n"
-    )
+    print("Private bundle SHA-256", hashlib.sha256(data).hexdigest())
 
 
 if __name__ == "__main__":

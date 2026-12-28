@@ -1,10 +1,14 @@
 # Teach the Machine | User guide
 
-## [Public Live lab](https://sarkiklamia.github.io/teach-the-machine/?v=31#lab)
+## [Public Live lab](https://sarkiklamia.github.io/teach-the-machine/?v=33#lab)
 
-1. **Quick Start** highlights the ten drawings selected by the trained VQNN. Label each one, review the class mix, then train the CNN’s final layer. Compare the same 50 separate drawings before and after your update. Select a thumbnail to see the change in probability. Try correcting a label and training again from the original model. This exercise uses cached model responses on illustrations. It measures a small teaching update, separate from the CIFAR-10 result.
+1. **Quick Start** highlights the ten photos selected by the trained VQNN. Label each one, review the class mix, then train the CNN’s final layer. Compare the same 100 separate photos before and after your update. Select a thumbnail to see the change in probability. Try correcting a label and training again from the original model. This exercise uses cached model responses on real CIFAR-10 photos. It measures a small teaching update, separate from the CIFAR-10 result.
 2. **Resume Research** opens a replay of the fifth cycle. At the original cutoffs, 1,072 images passed both filters and 512 had the required votes. Raise the VPLNN cutoff and watch the number confirmed. The first four cycles stay fixed. Changing a slider leaves the recorded accuracy unchanged.
-3. **Research** lets you move through all 20 cycles, compare strategies, choose a seed and inspect the official evaluation. The **Workflow** diagram explains each model. **Human vs CNN** draws five of the 50 Quick Start evaluation illustrations and reveals the chosen CNN’s recorded prediction after each answer. Use **Playground** to compare the CNN’s recorded answers to the same illustration at different stages.
+3. **Research** lets you move through all 20 cycles, compare strategies, choose a seed and inspect the official evaluation. The **Workflow** diagram explains each model. **Human vs CNN** draws ten photos without replacement from a separate bank of 200. Both M0 and M20 reveal their recorded guesses after you answer. Only the selected opponent counts toward the score. Use **Playground** to compare the CNN’s recorded answers to the same photo at three stages. All 50 photos show the dataset class and whether each prediction is correct.
+
+The public activities use 450 unique images from the 2,000-image meta-validation split. Seed 42 fixes the samples before scoring. Each class contributes 10 candidates, 10 Quick Start evaluation examples, 20 challenge examples and 5 playground examples. These development images cannot establish independent test performance.
+
+Image source — [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html), Alex Krizhevsky, Vinod Nair and Geoffrey Hinton. See Alex Krizhevsky, [Learning Multiple Layers of Features from Tiny Images](https://www.cs.toronto.edu/~kriz/learning-features-2009-TR.pdf), 2009, chapter 3.
 
 ## Full local experiment with the private Python service
 

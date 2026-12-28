@@ -2,11 +2,17 @@
 
 A CIFAR-10 active learning laboratory. Annotate a VQNN query batch, inspect B1 reliability and temporal votes, fine-tune a real CNN, and compare the updated model against a fixed evaluation panel.
 
-**[Open the interactive lab](https://sarkiklamia.github.io/teach-the-machine/?v=31#lab)** · [User guide](docs/user_guide.md) · [Validation](TEST_REPORT.md)
+**[Open the interactive lab](https://sarkiklamia.github.io/teach-the-machine/?v=33#lab)** · [User guide](docs/user_guide.md) · [Validation](TEST_REPORT.md)
 
-The public link works without an account. **Quick Start** runs one final-layer SGD update in the browser with ten human labels and cached responses from the CNN on original drawings. **Resume Research** replays the cycle-five decision using grouped counts computed from the recorded E6 scores. The controls hold the first four cycles fixed. The research curves and official result are recorded separately.
+The public link works without an account. **Quick Start** runs one final-layer SGD update in the browser with ten human labels and cached responses from the CNN on CIFAR-10 photos. **Resume Research** replays the cycle-five decision using grouped counts computed from the recorded E6 scores. The controls hold the first four cycles fixed. The research curves and official result are recorded separately.
 
-The full multi-cycle CIFAR-10 lab needs the Python service and authorized project artifacts. Model weights and individual research images stay private. To rebuild the classroom assets locally, run `node make_illustrations.cjs`, `python build_lesson.py`, `python check_lesson.py` and `python publish_replay.py` with the matching research assets. The check compares the browser calculation with a PyTorch gradient step and checks every threshold pair.
+The full multi-cycle CIFAR-10 lab needs the Python service and authorized project artifacts. Model weights and session files stay private. To rebuild the classroom assets locally, run `python export_demo.py`, `python build_lesson.py`, `python check_lesson.py` and `python publish_replay.py` with the matching research assets. The check compares the browser calculation with a PyTorch gradient step and checks every threshold pair.
+
+## Classroom photos
+
+The public activities use four disjoint, class-balanced samples from the selector validation split, selected with seed 42 before inference. The 100 candidates and 100 evaluation images are separate from the 200 challenge and 50 playground photos. The official test set stays separate. No private checkpoints are included.
+
+Image source — [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html), Alex Krizhevsky, Vinod Nair and Geoffrey Hinton. Alex Krizhevsky, [Learning Multiple Layers of Features from Tiny Images](https://www.cs.toronto.edu/~kriz/learning-features-2009-TR.pdf), 2009, chapter 3.
 
 ## Start locally
 

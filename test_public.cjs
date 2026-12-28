@@ -22,6 +22,7 @@ ctx.trainingScreen()
 assert.match(content(),/Train & evaluate/)
 ctx.resultScreen()
 assert.match(get('change').innerHTML,/After/)
+assert.match(content(),/55\/100 · 55%/)
 ctx.resetDrawing()
 get('cMin').value=95
 get('vMin').value=90
@@ -37,23 +38,29 @@ for(let i=0;i<10;i++){
  assert.doesNotMatch(get('inspector').innerHTML,/undefined|NaN/)
 }
 go('play')
-for(let i=0;i<4;i++){
+assert.equal(content().match(/onclick="sample\(/g).length,50)
+for(let i=0;i<50;i++){
  ctx.sample(i)
  assert.equal(get('prediction').innerHTML.match(/class=prob>/g).length,30)
 }
 go('challenge')
-assert.match(content(),/50 original pixel illustrations/)
+assert.match(content(),/200 CIFAR-10 selector validation images/)
 assert.doesNotMatch(content(),/Keep or confirm|voteGame/)
 assert.match(content(),/Play M0/)
 assert.match(content(),/Play M20/)
 for(const model of [0,20]){
  let q=ctx.pictureQuiz(model)
- for(let i=0;i<5;i++){
-  assert.ok(q.item>=100&&q.item<150)
+ const seen=new Set()
+ for(let i=0;i<10;i++){
+  assert.ok(q.item>=200&&q.item<400)
+  seen.add(q.item)
   q=ctx.pictureQuiz(model,q,2)
   assert.ok(q.confidence>0&&q.confidence<=1)
  }
- assert.equal(q.done,5)
+ assert.equal(q.done,10)
+ assert.equal(seen.size,10)
+ assert.match(ctx.reveal(q,model),/M0/)
+ assert.match(ctx.reveal(q,model),/M20/)
 }
 get('range').value=20
 ctx.location.hash='#research'

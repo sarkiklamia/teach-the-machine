@@ -1,6 +1,6 @@
-// Public activities use original illustrations and de-identified aggregate counts.
+// Public activities use CIFAR-10 photos and de-identified aggregate counts.
 function tile(i) {
- return `<span class="pixel" role="img" aria-label="Illustration ${i+1}" style="background-position:${i%15/14*100}% ${Math.floor(i/15)/9*100}%"></span>`
+ return `<span class="pixel" role="img" aria-label="CIFAR-10 photo ${i+1}" style="background-position:${i%25/24*100}% ${Math.floor(i/25)/17*100}%"></span>`
 }
 const topIndex=a=>a.indexOf(Math.max(...a))
 function probabilities(logits){
@@ -8,8 +8,8 @@ function probabilities(logits){
  return e.map(x=>x/sum)
 }
 const brief=(name,type)=>`<div class="between crumb"><a href="#lab">← Live lab</a><small>${name} · ${type}</small></div>`
-const publicNote=`<p class="muted labNote"><b>Classroom edition.</b> You train the last layer on original drawings using saved CNN features and VQNN scores. The separate research replay uses CIFAR-10 measurements. Neither activity changes the original models.</p>`
-const bucket='teaching-round-1'
+const publicNote=`<p class="muted labNote"><b>Classroom experiment.</b> Quick Start uses real CIFAR-10 photos from the 2,000 images reserved for selector validation. You update the CNN’s final layer in your browser. Resume Research replays saved decisions from the full study. Both leave the original models unchanged.</p>`
+const bucket='cifar42-teaching-round-1'
 function readLesson(){
  try{
  const draft=JSON.parse(localStorage.getItem(bucket))
@@ -26,7 +26,7 @@ function board(){
  <article class="blue">
  <div class="coverArt"><div class="miniGrid">${[17,2,9,12,4,29,20,6,1,38,15,34,3,5,25,32,13,10].map((i,k)=>`<div class="${[1,9,14].includes(k)?'tagged':''}">${tile(i)}</div>`).join('')}</div></div>
  <div class=labText><small>01 &nbsp; / &nbsp; Train in your browser</small><h2>Quick Start</h2>
- <p>VQNN picks 10 drawings out of 100. Give them labels and see how the CNN’s predictions change on 50 other drawings.</p>
+ <p>VQNN picks 10 photos out of 100. Give them labels and see how the CNN’s predictions change on 100 other photos.</p>
  <a href="#teach" class="btn primary">${solved?'Continue · '+solved+' / 10':'Start labeling'} ${icon('arrow',18)}</a></div></article>
  <article class="purple"><div class="coverArt"><div class=voteArt><div class=between><span>Cycle 4</span>${votes([0,0,0,1,1,1,1])}</div><div class=between><span>Cycle 5</span>${votes([0,0,1,1,1,1,1])}</div><b>${icon('tick')} Label confirmed</b></div></div>
  <div class=labText><small>02 &nbsp; / &nbsp; Interactive research replay</small><h2>Resume Research</h2>
@@ -43,7 +43,7 @@ function startLesson(){
  const sorted=lesson.utility.map((v,i)=>i).sort((a,b)=>lesson.utility[b]-lesson.utility[a]||a-b)
  page.innerHTML=brief('Quick Start','1 of 4')+decisionProgress(0)+`<div class="lessonSplit panel"><div class=poolGrid>${sorted.map((i,j)=>`<div class="${j<10?'priority':''}" title="Rank ${j+1} · utility ${lesson.utility[i].toFixed(4)}">${tile(i)}</div>`).join('')}</div>
  <div><small>100 candidates · 10 labels</small><h1>Where should we spend ten labels?</h1>
- <p>Each square is a drawing. The blue row shows the ten images our VQNN ranked highest using 14 features from the starting model, M0.</p>
+ <p>Each square is a CIFAR-10 photo. The blue row shows the ten images our VQNN ranked highest using 14 features from the starting model, M0.</p>
  <p>Utility estimates how useful a human label could be. Similar images can all score highly. Watch for repeats as you label.</p>
  <div class="rankScale"><span>Top score <b>${lesson.utility[sorted[0]].toFixed(3)}</b></span><span>10th <b>${lesson.utility[sorted[9]].toFixed(3)}</b></span><span>Last <b>${lesson.utility[sorted[99]].toFixed(3)}</b></span></div>
  <button class=primary onclick="labelScreen();window.scrollTo(0,0)">Label the top 10 →</button></div></div>${publicNote}`
@@ -75,9 +75,9 @@ function trainingScreen(){
  ${count.map(([x,n])=>`<div class=classBar><span>${x}</span><div><i style="width:${10*n}%"></i></div>${n}</div>`).join('')}
  <p>${count[0][1]} of your labels went to “${count[0][0]}”. An uneven batch can help one class while hurting another.</p><button onclick="labelScreen();window.scrollTo(0,0)">Edit labels</button></article>
  <article class="panel purple"><small>Automatic path · VPLNN</small><h2>0 automatic labels</h2>
- <p>Of the other 90 drawings, ${eligible.length} reached 95% CNN confidence. Of those, ${passed} also reached 90% VPLNN reliability.</p>
- ${votes([0,0,0,0,0,0,Number(passed>0)])}<p>A prediction that passes both checks earns one vote per cycle. The same class needs five votes within seven cycles. <a href="#votes">See how cycle 5 works →</a></p></article></div>
- <div class="panel decision"><div><b>Update only the final layer</b><p>Use your ten labels for one gradient step, then evaluate on 50 separate drawings. The CNN’s visual features stay fixed.</p></div><button class=primary onclick="resultScreen()">Train & evaluate →</button></div>`
+ <p>Of the other 90 photos, ${eligible.length} reached 95% CNN confidence. ${passed} reached 90% VPLNN reliability.${eligible.length?` The highest reliability was ${pct(100*Math.max(...eligible))}.`:""}</p>
+ <p>A prediction that passes both checks earns one vote per cycle. The same class needs five votes within seven cycles. <a href="#votes">See how cycle 5 works →</a></p></article></div>
+ <div class="panel decision"><div><b>Update only the final layer</b><p>Use your ten labels for one gradient step, then evaluate on 100 separate photos. The CNN’s visual features stay fixed.</p></div><button class=primary onclick="resultScreen()">Train & evaluate →</button></div>`
 }
 // For z = W x + b, one mean cross-entropy gradient step on W and b
 // shifts z_i by -lr/N times sum_j (p_j - y_j) (x_i dot x_j + 1).
@@ -91,18 +91,18 @@ function resultScreen(){
  const outputs=updateHead(answers)
  const correct=outputs.map(ps=>lesson.test.filter((y,i)=>topIndex(ps[100+i])===y).length)
  const diff=correct[1]-correct[0]
- const order=Array.from({length:50},(_,i)=>100+i).sort((a,b)=>Math.abs(outputs[1][b][lesson.test[b-100]]-outputs[0][b][lesson.test[b-100]])-Math.abs(outputs[1][a][lesson.test[a-100]]-outputs[0][a][lesson.test[a-100]]))
- page.innerHTML=brief('Quick Start','4 of 4')+decisionProgress(3)+`<div class="panel reportHead"><small>Live result · 50 unseen illustrations</small><h1>${diff===0?'Same number correct':Math.abs(diff)+(diff>0?' more':' fewer')+' correct '+(Math.abs(diff)===1?'prediction':'predictions')}</h1>
- ${correct.map((x,i)=>`<div class=metricBar><b>${i?'After':'Before'}</b><div><i style="width:${x*2}%"></i></div><b>${x}/50 · ${x*2}%</b></div>`).join('')}
- <p>This measures one small update on drawings. The full research model trained all layers on photographs. Its official accuracy is reported separately.</p>
- <details><summary>How was this computed?</summary><p>We saved M0’s responses and feature dot products on original drawings. Your browser computes one exact final-layer gradient step for cross-entropy with learning rate 0.01. Your ten labels determine the update. The 50 evaluation drawings are separate variations of the same designs.</p></details></div>
+ const order=Array.from({length:lesson.test.length},(_,i)=>100+i).sort((a,b)=>Math.abs(outputs[1][b][lesson.test[b-100]]-outputs[0][b][lesson.test[b-100]])-Math.abs(outputs[1][a][lesson.test[a-100]]-outputs[0][a][lesson.test[a-100]]))
+ page.innerHTML=brief('Quick Start','4 of 4')+decisionProgress(3)+`<div class="panel reportHead"><small>Live result · 100 separate photos</small><h1>${diff===0?'Same number correct':Math.abs(diff)+(diff>0?' more':' fewer')+' correct '+(Math.abs(diff)===1?'prediction':'predictions')}</h1>
+ ${correct.map((x,i)=>`<div class=metricBar><b>${i?'After':'Before'}</b><div><i style="width:${x}%"></i></div><b>${x}/100 · ${x}%</b></div>`).join('')}
+ <p>This score measures one update on 100 separate photos, ten per class. These photos came from selector validation. The official 10,000-image test is separate.</p>
+ <details><summary>How was this computed?</summary><p>We saved M0’s responses and feature dot products on these photos. Your browser computes one exact final-layer gradient step for cross-entropy with learning rate 0.01. Your ten labels determine the update. The evaluation photos never enter this update.</p></details></div>
  <div class=panel><small>Explore a prediction · sorted by change in correct-class probability</small><div id=change></div>
- <div class=answerStrip>${order.slice(0,10).map(i=>`<button data-drawing="${i}" aria-label="Inspect drawing ${i}" >${tile(i)}</button>`).join('')}</div></div>
+ <div class=answerStrip>${order.slice(0,10).map(i=>`<button data-drawing="${i}" aria-label="Inspect photo ${i}" >${tile(i)}</button>`).join('')}</div></div>
  <div class=row><a href="#votes" class="btn primary">Explore automatic labels →</a><button onclick="labelScreen();window.scrollTo(0,0)">Revise labels and retry</button><button onclick="resetDrawing()">Clear my ten labels</button></div>`
  const show=i=>{
  const truth=lesson.test[i-100]
  document.querySelectorAll('[data-drawing]').forEach(b=>b.classList.toggle('selected',Number(b.dataset.drawing)===i))
- $('change').innerHTML=`<div class=outcome>${tile(i)}<div><small>Drawing</small><h3>${classes[truth]}</h3></div>${outputs.map((p,j)=>`<div><small>${j?'After':'Before'}</small><h3>${classes[topIndex(p[i])]} ${topIndex(p[i])===truth?'✓':''}</h3><span>${classes[truth]} · ${pct(p[i][truth]*100)}</span></div>`).join('')}</div>`
+ $('change').innerHTML=`<div class=outcome>${tile(i)}<div><small>Actual class</small><h3>${classes[truth]}</h3></div>${outputs.map((p,j)=>`<div><small>${j?'After':'Before'}</small><h3>${classes[topIndex(p[i])]} ${topIndex(p[i])===truth?'✓':''}</h3><span>${classes[truth]} · ${pct(p[i][truth]*100)}</span></div>`).join('')}</div>`
  }
  document.querySelectorAll('[data-drawing]').forEach(b=>b.onclick=()=>show(Number(b.dataset.drawing)))
  show(order[0]);window.scrollTo(0,0)

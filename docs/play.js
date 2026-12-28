@@ -5,7 +5,7 @@ function predictRGB(data,floats){
  const read=n=>floats.subarray(cursor,cursor+=n)
  const mu=read(3),sd=read(3)
  const out={}
- for(const label of Object.keys(examples.jet)){
+ for(const label of Object.keys(lesson.gallery[0].predictions)){
  let n=32,d=3,x=Float32Array.from({length:3072},(_,i)=>(data[i]/255-mu[i>>10])/sd[i>>10])
  for(const [block,h] of [24,48,96,96].entries()){
  const w=read(d*h*9),b=read(h),stride=block===3?1:2,size=n/stride,y=new Float32Array(size*size*h)
@@ -31,16 +31,16 @@ async function loadWeights(file){
  if(!file)return
  if(file.size>2000000)throw Error('Select teaching-models.bin from the private assets folder.')
  const bytes=await file.arrayBuffer(),digest=await crypto.subtle.digest('SHA-256',bytes)
- if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==demoDigest)throw Error('This model file does not match the project.')
+ if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==lesson.digest)throw Error('This model file does not match the project.')
  bundle=new Float32Array(bytes);play()
 }
 function play(){
  const locked=hosted&&!bundle
  page.innerHTML=heading('Model playground','What does the CNN see?','Choose an image and compare predictions. M is a saved CNN and the number counts completed learning cycles. M1 means the CNN after the first cycle.')+
- `<section class="panel inputPanel"><div class=previewBox id=photo></div><div><small>${hosted?'Pixel art examples':'CIFAR-10 samples'}</small>
- <div class=samples>${hosted?Object.keys(examples).map((x,i)=>`<button aria-label="Try ${x}" onclick="sample(${i})">${art(x)}</button>`).join(''):Array.from({length:8},(_,i)=>`<button aria-label="Sample ${i+1}" onclick="sample(${i})"><img src="/example/${i}" alt=""></button>`).join('')}</div>
- ${hosted?'<p class=muted>Recorded predictions on original illustrations. These are outside the training distribution.</p>':'<form class=row id=indexForm><label>Sample number (0–99)<input id=idx type=number required min=0 max=99 value=0></label><button>Predict</button></form>'}
- </div><div>${locked?`<b>Look for a change of mind</b><p>Try the car or cat. Does the top class change after training?</p><details><summary>Optional private model file</summary><p>For your own image, select teaching-models.bin from the team’s private bundle. Files stay on your device.</p><button onclick="$('weights').click()">Load model file</button><input hidden type=file id=weights accept=".bin" onchange="loadWeights(this.files[0])"></details>`:`<button id=drop onclick="$('file').click()">${icon('upload',25)} Choose or drop an image<em>PNG or JPEG · resized to 32 × 32</em></button><input type=file id=file hidden accept="image/jpeg,image/png" onchange="upload(this.files[0]);this.value=''">`}</div></section>
+ `<section class="panel inputPanel"><div class=previewBox id=photo></div><div><small>${hosted?'50 CIFAR-10 photos · selector validation':'CIFAR-10 samples'}</small>
+ <div class="samples ${hosted?'photoBank':''}">${hosted?lesson.gallery.map((_,i)=>`<button aria-label="Photo ${i+1}" onclick="sample(${i})">${tile(400+i)}</button>`).join(''):Array.from({length:8},(_,i)=>`<button aria-label="Sample ${i+1}" onclick="sample(${i})"><img src="/example/${i}" alt=""></button>`).join('')}</div>
+ ${hosted?'<p class=muted>Choose a photo to compare the three saved CNN predictions.</p>':'<form class=row id=indexForm><label>Sample number (0–99)<input id=idx type=number required min=0 max=99 value=0></label><button>Predict</button></form>'}
+ </div><div>${locked?`<b>Look for a change of mind</b><p>Do the top predictions match the actual class? Compare M0, M4 and M20 below.</p><details><summary>Optional private model file</summary><p>For your own image, select teaching-models.bin from the team’s private bundle. Files stay on your device.</p><button onclick="$('weights').click()">Load model file</button><input hidden type=file id=weights accept=".bin" onchange="loadWeights(this.files[0])"></details>`:`<button id=drop onclick="$('file').click()">${icon('upload',25)} Choose or drop an image<em>PNG or JPEG · resized to 32 × 32</em></button><input type=file id=file hidden accept="image/jpeg,image/png" onchange="upload(this.files[0]);this.value=''">`}</div></section>
  <div id=prediction aria-live=polite></div><p class=muted>All ten probabilities add up to 100% before rounding. The highest probability is the CNN’s confidence. A confident prediction can still be wrong.</p>`
  if($('drop')){
  $('drop').ondragover=e=>{e.preventDefault()}
@@ -50,7 +50,7 @@ function play(){
  sample(0)
 }
 function sample(i){
- if(hosted){predictionId++;const name=Object.keys(examples)[i];render(name+'.png',examples[name])}
+ if(hosted){predictionId++;render(i,lesson.gallery[i].predictions)}
  else{$('idx').value=i;const f=new FormData();f.set('index',i);predict(f)}
  document.querySelectorAll('.samples button').forEach((b,j)=>b.classList.toggle('selected',i===j))
 }
@@ -76,10 +76,10 @@ async function predict(f){
  if(id===predictionId&&$('photo'))render(d.image,d.predictions)
 }
 function render(image,models){
- $('photo').innerHTML=`<img class=art src="${image}" alt="CNN input">`
+ $('photo').innerHTML=typeof image==='number'?`${tile(400+image)}<div class="truthCaption">Photo ${image+1} / 50<br>Actual class · <b>${classes[lesson.gallery[image].label]}</b></div>`:`<img class=art src="${image}" alt="CNN input">`
  $('prediction').innerHTML=Object.entries(models).map(([label,p],j)=>{
  const n=+label.split('M').pop(),order=p.map((v,i)=>[i,v*100]).sort((a,b)=>b[1]-a[1])
- return `<article class="panel result ${['blue','purple','mint'][j]}"><small>${label}</small><p>${modelNote(n)}</p><div class=between><h2>${classes[order[0][0]]}</h2><strong>${pct(order[0][1])}</strong></div>${order.map(([i,v])=>`<div class=prob><span>${classes[i]}</span><div><i style="width:${v}%"></i></div><span>${pct(v)}</span></div>`).join('')}</article>`
+ return `<article class="panel result ${['blue','purple','mint'][j]}"><small>${label}</small><p>${modelNote(n)}</p>${typeof image==='number'?`<small>${order[0][0]===lesson.gallery[image].label?'✓ Correct':'✗ Incorrect'}</small>`:''}<div class=between><h2>${classes[order[0][0]]}</h2><strong>${pct(order[0][1])}</strong></div>${order.map(([i,v])=>`<div class=prob><span>${classes[i]}</span><div><i style="width:${v}%"></i></div><span>${pct(v)}</span></div>`).join('')}</article>`
  }).join('')
 }
 function route(){

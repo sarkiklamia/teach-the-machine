@@ -7,7 +7,7 @@
 .coverArt{position:relative;display:grid;place-items:center;height:clamp(176px,25vh,252px);isolation:isolate;overflow:hidden;border-bottom:1px solid #ffffff12;background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--tone) 23%,#101928),#0f1827)}
 .coverArt:before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff1c .8px,transparent 1px) 0 0/15px 15px;z-index:-1}
 .miniGrid{width:min(82%,435px);display:grid;grid-template-columns:repeat(6,1fr);gap:9px;transform:rotate(-8deg);mask-image:linear-gradient(180deg,#000b,#000 28%,#000 86%,#0009)}
-.pixel{display:block;aspect-ratio:1;width:100%;background-image:url("lesson.png");background-size:1500% 1000%;border-radius:7px;image-rendering:pixelated}
+.pixel{display:block;aspect-ratio:1;width:100%;background-image:url("cifar42.png");background-size:2500% 1800%;border-radius:7px;image-rendering:pixelated}
 .miniGrid>div{position:relative;filter:brightness(.79)}
 .miniGrid>.tagged{box-shadow:0 0 0 2px #74ffc8,0 4px 17px #040912;transform:scale(1.08);border-radius:7px;filter:none}
 .tagged:after{content:"✓";position:absolute;right:-6px;top:-6px;background:var(--accent);color:#052522;border-radius:50%;width:19px;text-align:center;font:700 13px/19px system-ui}
@@ -120,3 +120,14 @@
 .quizVisual .artrow{width:100%;max-width:320px}
 .quizIntro .hint{margin:22px 0 0}
 @media(max-width:720px){.quizIntro{grid-template-columns:1fr}.quizVisual{flex-direction:row;gap:18px;padding:14px}.quizVisual .artrow{width:70%}}
+
+.artrow .pixel{width:22%}
+.inference .pixel{width:19%}
+.samples.photoBank{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;max-width:545px}
+.photoBank button{min-width:0;padding:2px}
+.photoBank .pixel{border-radius:4px}
+.photoBank button.selected{outline:2px solid var(--accent)}
+.truthCaption{text-align:center;margin-top:8px;font-size:14px}
+.truthCaption b,.guessList span{text-transform:capitalize;color:var(--accent)}
+.guessList>div{display:flex;justify-content:space-between;gap:5px;align-items:center;border-top:1px solid var(--border);padding:10px 0;font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:680px){.inputPanel:has(.photoBank){grid-template-columns:1fr}.inputPanel:has(.photoBank) .previewBox{width:154px;margin:auto}.guessList>div{font-size:13px}}
