@@ -79,3 +79,58 @@ def test_flow(tmp_path, monkeypatch):
     )
     assert post("train").status_code == 409
     assert c.get("/journey/" + str(s["annotations"][0]["ids"][0]), headers=A).is_success
+
+
+def test_resume_and_failed_evaluation(tmp_path, monkeypatch):
+    import core
+    from resume import historical
+
+    net, st = historical(4)
+    cfg = dict(default, epochs=5, budget=100, cycles=20)
+    path = D / "resume-rank.npz"
+    if not path.exists():
+        import pytest
+
+        pytest.skip("Run resume.py first to check recorded rank cache")
+    with np.load(path) as r:
+        assert str(r["identity"]) == e.al_hash(weights(net), cfg, *st.values())
+        nxt, h, p = advance(st, r, Y[r["q"]].tolist(), cfg)
+        assert p.sum() > 0 and not np.intersect1d(nxt["P"], nxt["L"]).size
+        assert (h[p].sum(1) >= 5).all()
+    # Deliberately fail evaluation on a short independent training fixture.
+    old = weights(net)
+    evaluate_real = core.evaluate
+
+    def broken(*args):
+        raise RuntimeError("fixture")
+
+    monkeypatch.setattr(core, "evaluate", broken)
+    import pytest
+
+    with pytest.raises(RuntimeError):
+        train(net, st, default, 5, tmp_path, raw_reader(tmp_path), lambda m: None)
+    assert (tmp_path / "resume.pt").exists() and not (
+        tmp_path / "committed.pt"
+    ).exists()
+    net, _ = historical(4)
+    assert weights(net) == old
+    monkeypatch.setattr(core, "evaluate", evaluate_real)
+    messages = []
+    train(net, st, default, 5, tmp_path, raw_reader(tmp_path), messages.append)
+    assert not any("Training epoch" in m for m in messages)
+    assert load(tmp_path)[2]["model"] != old
+
+
+def test_zip_and_external(tmp_path):
+    import pytest
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("../outside.png", b"x")
+    with pytest.raises(ValueError):
+        d.validate(buf.getvalue())
+    np.save(tmp_path / "upload.npy", X[U[:100]])
+    assert np.array_equal(
+        raw_reader(tmp_path)(np.array([50002, S[0]])), X[[U[2], S[0]]]
+    )
+    assert a.audit(start(U[:100]), True)["correct"] is None

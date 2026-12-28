@@ -68,7 +68,7 @@ def al_hash(*objects):
     return h.hexdigest()
 
 
-def al_network():
+def _initial_net():
     ck = al_ck
 
     def block(a, b, pool=True):
@@ -585,3 +585,13 @@ def fa_fit(net, st, t, epochs, folder, key, seed, ap_pixels, progress):
         steps=epochs * ((len(x) + 63) // 64),
         nominal_pseudo_pct=100 * p * weight / (l + p * weight),
     ), losses
+
+
+# Copying an immutable template avoids touching the training thread's global RNG.
+import copy
+
+_template = _initial_net()
+
+
+def al_network():
+    return copy.deepcopy(_template)
